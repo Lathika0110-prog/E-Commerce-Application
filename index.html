@@ -1,0 +1,300 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Colourful E‑Commerce — Demo</title>
+  <style>
+    :root{
+      --bg:#f7f9fc; --card:#ffffff; --accent:#ff6b6b; --muted:#6b7280; --glass: rgba(255,255,255,0.6);
+      --success:#3ddc97; --shadow: 0 6px 18px rgba(14,30,37,0.08);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);color:#0f172a}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:var(--shadow)}
+    .search{flex:1;max-width:640px;background:var(--card);display:flex;padding:8px;border-radius:12px;align-items:center;box-shadow:var(--shadow)}
+    .search input{border:0;outline:none;padding:10px;font-size:15px;background:transparent;width:100%}
+    .actions{display:flex;gap:8px;align-items:center}
+    button{cursor:pointer;border:0;padding:10px 14px;border-radius:10px;font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#ff9a9e);color:white;box-shadow:0 6px 18px rgba(255,107,107,0.18)}
+    .btn-ghost{background:transparent}
+
+    main{padding:30px;display:grid;grid-template-columns:260px 1fr;gap:22px}
+    /* sidebar */
+    .sidebar{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+    .sidebar h4{margin:0 0 12px 0}
+    .category{display:flex;flex-direction:column;gap:8px}
+    .category button{background:transparent;text-align:left;padding:8px;border-radius:8px}
+    /* product grid */
+    .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg,var(--glass),var(--card));border-radius:14px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+    .thumb{height:160px;border-radius:10px;background-size:cover;background-position:center}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .price{font-weight:800}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* cart */
+    .cart-drawer{position:fixed;right:20px;top:80px;width:360px;max-height:72vh;background:var(--card);border-radius:14px;padding:14px;box-shadow:0 20px 40px rgba(2,6,23,0.12);overflow:auto}
+    .cart-item{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px}
+    .cart-item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+    .qty{display:flex;gap:6px;align-items:center}
+
+    /* footer */
+    footer{padding:24px;text-align:center;color:var(--muted)}
+
+    /* login modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center}
+    .modal{background:var(--card);padding:20px;border-radius:12px;min-width:320px;box-shadow:var(--shadow)}
+
+    /* responsive */
+    @media (max-width:900px){main{grid-template-columns:1fr} .sidebar{order:2}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">EC</div>
+      <div>
+        <div style="font-weight:800">Colourful Shop</div>
+        <div style="font-size:13px;color:var(--muted)">Handpicked products • Demo</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <input id="searchInput" placeholder="Search products, e.g. headphones, snacks..." />
+      <button id="clearSearch" class="btn-ghost" title="Clear">✖</button>
+    </div>
+
+    <div class="actions">
+      <button id="loginBtn" class="btn-ghost">Login</button>
+      <button id="cartBtn" class="btn-primary">Cart (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <h4>Filters</h4>
+      <div class="category">
+        <button data-cat="all">All</button>
+        <button data-cat="electronics">Electronics</button>
+        <button data-cat="fashion">Fashion</button>
+        <button data-cat="home">Home</button>
+        <button data-cat="food">Food & Snacks</button>
+      </div>
+      <hr style="margin:14px 0;border:none;border-top:1px solid #eef2ff">
+      <h4>Sort</h4>
+      <select id="sortSel" style="width:100%;padding:8px;border-radius:8px;border:1px solid #eef2ff">
+        <option value="pop">Most popular</option>
+        <option value="low">Price: Low → High</option>
+        <option value="high">Price: High → Low</option>
+      </select>
+    </aside>
+
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Products</h2>
+        <div class="muted">Showing <span id="resultCount">0</span> items</div>
+      </div>
+
+      <div id="catalog" class="catalog"></div>
+
+      <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
+        <button id="loadMore" class="btn-primary">Load more</button>
+        <div class="muted">This demo uses placeholder images and client-side cart (no payments).</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="cartDrawer" class="cart-drawer" style="display:none">
+    <h3>Shopping Cart</h3>
+    <div id="cartItems"></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <strong>Total:</strong><strong id="cartTotal">₹0</strong>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button id="checkout" class="btn-primary" style="flex:1">Checkout</button>
+      <button id="emptyCart" class="btn-ghost">Empty</button>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h3>Login</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <input id="email" placeholder="email@example.com" style="padding:10px;border-radius:8px;border:1px solid #eef2ff" />
+        <input id="password" type="password" placeholder="password" style="padding:10px;border-radius:8px;border:1px solid #eef2ff" />
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="doLogin" class="btn-primary">Sign in</button>
+          <button id="closeModal" class="btn-ghost">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Built with ❤️ — Demo e‑commerce front-end • No backend required
+  </footer>
+
+  <script>
+    // sample products (in real app you'd fetch from server)
+    const PRODUCTS = [
+      {id:1,title:'Wireless Headphones',price:2199,cat:'electronics',desc:'Comfortable over-ear headphones with long battery life',img:'https://images.unsplash.com/photo-1518444027987-0b1f9b3a6b2b?auto=format&fit=crop&w=800&q=60'},
+      {id:2,title:'Classic Tshirt',price:499,cat:'fashion',desc:'Soft cotton tshirt — unisex',img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=60'},
+      {id:3,title:'Ceramic Mug',price:299,cat:'home',desc:'Handmade style mug for tea & coffee',img:'https://images.unsplash.com/photo-1515548211438-2c47f4e6c9d6?auto=format&fit=crop&w=800&q=60'},
+      {id:4,title:'Trail Mix',price:199,cat:'food',desc:'Healthy snack mix — 200g',img:'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=800&q=60'},
+      {id:5,title:'Bluetooth Speaker',price:1499,cat:'electronics',desc:'Portable speaker with deep bass',img:'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=60'},
+      {id:6,title:'Denim Jacket',price:2499,cat:'fashion',desc:'Stylish denim jacket',img:'https://images.unsplash.com/photo-1520975910-6c6a2b2556b9?auto=format&fit=crop&w=800&q=60'},
+      {id:7,title:'Desk Plant',price:399,cat:'home',desc:'Low-maintenance indoor plant',img:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=60'},
+      {id:8,title:'Gourmet Cookies',price:249,cat:'food',desc:'Box of 6 assorted cookies',img:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=60'}
+    ];
+
+    // state
+    let itemsToShow = 6;
+    let cart = JSON.parse(localStorage.getItem('demo_cart')||'{}');
+
+    // helpers
+    const $ = (s)=>document.querySelector(s);
+    const $$ = (s)=>Array.from(document.querySelectorAll(s));
+
+    function formatINR(v){return '₹'+v.toLocaleString('en-IN')}
+
+    function renderCatalog(){
+      const query = $('#searchInput').value.trim().toLowerCase();
+      const cat = document.querySelector('.category button.active')?.dataset.cat || 'all';
+      const sort = $('#sortSel').value;
+      let data = PRODUCTS.slice();
+      if(cat!=='all') data = data.filter(p=>p.cat===cat);
+      if(query) data = data.filter(p=>p.title.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query));
+      if(sort==='low') data.sort((a,b)=>a.price-b.price);
+      if(sort==='high') data.sort((a,b)=>b.price-a.price);
+      document.getElementById('resultCount').innerText = data.length;
+      const slice = data.slice(0, itemsToShow);
+      const catalog = $('#catalog'); catalog.innerHTML='';
+      slice.forEach(p=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `
+          <div class="thumb" style="background-image:url('${p.img}')" aria-hidden></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:700">${p.title}</div>
+              <div class="price">${formatINR(p.price)}</div>
+            </div>
+            <div class="muted">${p.desc}</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn-primary" data-add="${p.id}">Add</button>
+              <button class="btn-ghost" data-view="${p.id}">View</button>
+            </div>
+          </div>
+        `;
+        catalog.appendChild(el);
+      });
+      $('#loadMore').style.display = (itemsToShow < data.length) ? 'inline-block' : 'none';
+    }
+
+    function updateCartUI(){
+      const count = Object.values(cart).reduce((s,i)=>s+i.qty,0);
+      $('#cartCount').innerText = count;
+      $('#cartItems').innerHTML = '';
+      let total = 0;
+      for(const id in cart){
+        const it = cart[id];
+        total += it.qty*it.price;
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `
+          <img src="${it.img}" alt="${it.title}" />
+          <div style="flex:1">
+            <div style="font-weight:700">${it.title}</div>
+            <div class="muted">${formatINR(it.price)} • <span class="muted">Qty: </span></div>
+          </div>
+          <div class="qty">
+            <button data-dec="${it.id}">−</button>
+            <div>${it.qty}</div>
+            <button data-inc="${it.id}">+</button>
+          </div>
+        `;
+        $('#cartItems').appendChild(div);
+      }
+      $('#cartTotal').innerText = formatINR(total);
+      localStorage.setItem('demo_cart', JSON.stringify(cart));
+    }
+
+    // events
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('[data-add]')){
+        const id = e.target.getAttribute('data-add');
+        const p = PRODUCTS.find(x=>x.id==id);
+        if(cart[id]) cart[id].qty++;
+        else cart[id] = {id:p.id,title:p.title,price:p.price,img:p.img,qty:1};
+        updateCartUI();
+      }
+
+      if(e.target.matches('[data-view]')){
+        const id = e.target.getAttribute('data-view');
+        const p = PRODUCTS.find(x=>x.id==id);
+        alert(p.title + '\n\n' + p.desc + '\n' + formatINR(p.price));
+      }
+
+      if(e.target.matches('#cartBtn')){
+        $('#cartDrawer').style.display = $('#cartDrawer').style.display==='none'?'block':'none';
+      }
+
+      if(e.target.matches('#emptyCart')){
+        cart = {}; updateCartUI();
+      }
+
+      if(e.target.matches('[data-inc]')){
+        const id = e.target.getAttribute('data-inc'); cart[id].qty++; updateCartUI();
+      }
+      if(e.target.matches('[data-dec]')){
+        const id = e.target.getAttribute('data-dec'); cart[id].qty--; if(cart[id].qty<=0) delete cart[id]; updateCartUI();
+      }
+
+      if(e.target.matches('#loginBtn')){ $('#modalBackdrop').style.display='flex'; }
+      if(e.target.matches('#closeModal')){ $('#modalBackdrop').style.display='none'; }
+
+      if(e.target.matches('#checkout')){
+        if(Object.keys(cart).length===0){ alert('Your cart is empty.'); return; }
+        alert('Checkout simulated — thank you!'); cart={}; updateCartUI(); $('#cartDrawer').style.display='none';
+      }
+
+      if(e.target.matches('#loadMore')){ itemsToShow += 6; renderCatalog(); }
+      if(e.target.matches('#clearSearch')){ $('#searchInput').value=''; renderCatalog(); }
+    });
+
+    // search & filters
+    $('#searchInput').addEventListener('input',()=>renderCatalog());
+    $$('.category button').forEach(b=>{
+      b.addEventListener('click',()=>{
+        $$('.category button').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active'); renderCatalog();
+      })
+    });
+    $('#sortSel').addEventListener('change',()=>renderCatalog());
+
+    // login
+    $('#doLogin').addEventListener('click',()=>{
+      const em = $('#email').value.trim(); const pw = $('#password').value.trim();
+      if(!em || !pw){alert('enter email and password');return}
+      // demo: store name in localStorage
+      localStorage.setItem('demo_user', JSON.stringify({email:em}));
+      $('#modalBackdrop').style.display='none';
+      $('#loginBtn').innerText = 'Account';
+      alert('Signed in (demo) as ' + em);
+    });
+
+    // init
+    (function init(){
+      // mark All active
+      document.querySelector('.category button[data-cat="all"]').classList.add('active');
+      // load saved cart
+      const saved = JSON.parse(localStorage.getItem('demo_cart')||'{}'); if(saved) cart = saved;
+      const u = JSON.parse(localStorage.getItem('demo_user')||'null'); if(u) $('#loginBtn').innerText = 'Account';
+      renderCatalog(); updateCartUI();
+    })();
+  </script>
+</body>
+</html>
